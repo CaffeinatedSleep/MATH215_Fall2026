@@ -1,1 +1,27 @@
+%pip install biopython
 
+print("RUNX2 is the gene responsible for bone, cartilage, and tooth development.\nHow does RUNX2 compare in humans to other mammals?\n")
+
+from Bio import SeqIO
+from pathlib import Path
+
+data_folder = Path("data")
+
+# creates a dictionary to keep sequences in 
+sequences = {}
+files = {"Human": "human.fasta", "Whale": "whale.fasta", "Bat": "brownbat.fasta"}
+
+for species, filename in files.items():
+    file_path = data_folder / filename
+    records = list(SeqIO.parse(file_path, "fasta")) 
+
+    if len(records) != 1: #only want one RUNX2 sequence to compare. 
+        print(f"{filename} contains {len(records)} sequences.\n Expected only one sequence.")
+    else:
+        sequences[species] = str(records[0].seq).upper() # converts seq to an uppercase string 
+
+for species, dna in sequences.items():
+    print(f"Species: {species}")
+    print(f"Length of sequence: {len(dna)}")
+    print(f"First 50 nucleotides: {dna[:50]}")
+    print()
