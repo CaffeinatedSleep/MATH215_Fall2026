@@ -1,4 +1,4 @@
-## In order to understand my interactive chord plotter's function, there is some foundational music theory knowledge that is good to know:
+## In order to understand the interactive chord plotter's function, there is some foundational music theory knowledge that is good to know:
  
  - Chords are groups of notes (specific pitches), usually 3 or more, that work together harmonically to make a specific sound.
  - The root of a chord is its harmonic center, the other notes in the chord are based on this “starting” note; the root also gives the chord part of its name.
