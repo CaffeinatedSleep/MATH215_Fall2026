@@ -8,7 +8,9 @@ import random
 import torch
 import sklearn
 import io
-import easyocr
+
+#easyocr image reading is disabled in order to ensure smooth running of the program on any machine, enable at your own discretion or need
+#import easyocr
 
 
 from dotenv import load_dotenv
@@ -29,8 +31,6 @@ from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 
 #both googlesearch and ddgs are depracted, as they were web search engines that were replaced by the direct-to-url
-# search approach
-from ddgs import DDGS
 
 
 console = Console()
@@ -111,103 +111,6 @@ class WebScraper:
     def keyword_match_filter(self, keyword, text):
         pattern = r'\b' + re.escape(keyword) + r'\b'
         return bool(re.search(pattern, text))
-
-#deprecated search function that uses google search package, no longer in use due to google web-scraping blockages, is gutted and not complete as it is deprecated
-# and was taking up too many lines
-
-    '''def search(self, query, max_results=20, include_domains=None, include_raw_content=True):
-        timer_start = time.time()
-
-        console.print(f"[bright_cyan]Querying Google for: {query}[/bright_cyan]")
-        results = []
-
-        filtered_search_domains = []
-        if include_domains and len(include_domains) >0:
-            query_lowercase = query.lower()
-            base_urls_of_allowed_domains = [d.replace("https://", "").replace("http://", "").replace("www.", "").strip().lower() for d in include_domains]
-
-
-            #site filtering using terms
-
-
-        site_filter_string = f"{' OR '.join([f'site:{d}' for d in filtered_search_domains])}"
-        final_query = f"{query} ({site_filter_string})"
-
-
-        console.print(f"[bright_cyan]Injecting site filters into search: {site_filter_string}[/bright_cyan]")
-
-
-        encoded_final_query = final_query.replace("(","").replace(")","").replace("?"," ")
-        try:
-            spoof_query = urllib.parse.quote_plus(encoded_final_query)
-            google_search_url = f"https://www.google.com/search?q={spoof_query}"
-
-            console.print("[bright_cyan]Launching headless browser[/bright_cyan]")
-            console.print(f"[bright_cyan]Query sent to google:{final_query}[/bright_cyan]")
-
-            # call to playwright headless browser, followed by google search function call (depracted and replaced by direct visit to desired website)
-            with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True,args=["--disable-blink-features=AutomationControlled"])
-                context = browser.new_context(user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-                page = context.new_page()
-
-                time.sleep(random.uniform(0.5, 1.0))
-
-                page.goto(google_search_url, wait_until="domcontentloaded", timeout=10000)
-
-                html_content = page.content()
-                context.close()
-                browser.close()
-
-                soup = BeautifulSoup(html_content, "html.parser")
-
-                console.print("[bright_cyan]Diagnostics: google results captured[/bright_cyan]")
-
-                result_domain_frequency_tracker = {domain: 0 for domain in filtered_search_domains}
-                max_links_per_domain = 2
-
-
-                for link_tag in soup.find_all("a", href=True):
-                    raw_url = link_tag["href"]
-
-                    if "google.com" in raw_url or not raw_url.startswith("http"):
-                        continue
-
-                    for domain in filtered_search_domains:
-                        if domain in raw_url:
-
-                            if result_domain_frequency_tracker[domain] >= max_links_per_domain:
-                                continue
-
-
-                            if raw_url not in [r["url"] for r in results]:
-                                title_tag = link_tag.find("h3")
-                                title_text = title_tag.get_text(strip=True) if title_tag else "Source"
-
-                                console.print(f"[bright_cyan]Captured url [{len(results)+1}]: {raw_url}")
-
-
-                                results.append({
-                                    "url": raw_url,
-                                    "title": title_text,
-                                    "content": ""
-                                })
-
-                                result_domain_frequency_tracker[domain] += 1
-                                break
-
-
-                    if len(results) >= max_results:
-                        break
-
-        except Exception as e:
-            console.print(f"[bright_red]Failed to bypass google firewall with headless browser:{e}")
-
-        console.print(f"[bright_cyan]Web Scraper successful, sending {len(results)} links downstream[/bright_cyan]\n")
-        timer_end = time.time() - timer_start
-        console.print(f"[deep_pink1]Google search took: {timer_end} seconds [/deep_pink1]")
-        return {"results":results[:max_results]}
-        '''
 
 
     def search(self, query):
@@ -550,9 +453,11 @@ class WebScraper:
         console.print(f"[pink]{rendering}[/pink]")
         results_list = []
 
+        '''
         if not hasattr(self, 'ocr_reader'):
             import easyocr
             self.ocr_reader = easyocr.Reader(['en'], gpu=True)
+        '''
 
         with sync_playwright() as p:
             browser = p.chromium.launch(
@@ -575,6 +480,8 @@ class WebScraper:
                     page.screenshot(path="debugging_screenshot1.png", full_page=True)
 
 
+                    #image reading with OCR is disabled due to complications with running easyocr across different machines, enable at your own choice by uncommenting this code
+                    '''
                     try:
                         for img_element in page.locator("img").all():
                             box = img_element.bounding_box()
@@ -591,7 +498,7 @@ class WebScraper:
 
                     except Exception as ocr_err:
                         pass
-
+                    '''
 
                     html_content = page.content()
 

@@ -22,7 +22,6 @@ from rich.terminal_theme import MONOKAI
 from tavily import TavilyClient
 from PIL import Image
 
-from search_refinement import refined_search_results
 from web_scraper import WebScraper
 
 #loading variables and classes from different files, gemini and tavily keys are not public and will not be uploaded in project submission for obvious reasons,
@@ -32,8 +31,8 @@ from web_scraper import WebScraper
 # but it is unclear
 load_dotenv()
 os.environ["FORCE_COLOR"] = "1"
-gemini_key = os.getenv("GEMINI_API_KEY")
-tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
+#gemini_key = os.getenv("GEMINI_API_KEY")
+#tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 console = Console(force_terminal = True, color_system = "truecolor", legacy_windows = False, width = 80)
 webscraper = WebScraper()
 
